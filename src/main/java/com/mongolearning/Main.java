@@ -10,12 +10,27 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Filters;
 import org.bson.Document;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
+        countEventsWithViews();
+    }
+
+    private static void countEventsWithViews(){
+        ConnectionString connectionString = new ConnectionString("mongodb://localhost:27017"); // Or your Atlas connection string
+        MongoClient mongoClient = MongoClients.create(connectionString);
+        MongoDatabase db = mongoClient.getDatabase("december_analytics");
+        MongoCollection<Document> collection = db.getCollection("session");
+        long countTotal = collection.countDocuments();
+        long countOfViews = collection.countDocuments(Filters.eq("event_type","view"));
+        System.out.println("Out of " + countTotal + " documents; the number of documents with event_type as views is " + countOfViews);
+    }
+
+    private static  void insertToDB(){
         long a = System.currentTimeMillis();
         int batchSize = 1_000;
         List<Document> sessionListMap= new ArrayList<>();
