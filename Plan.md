@@ -2,21 +2,21 @@ Below are query ideas grouped by difficulty level — no code, just the thinking
 
 🟢 Level 1 – Fundamentals (CRUD & Filtering)
 
-Goal: get comfortable exploring and slicing your data.
+Goal: get comfortable exploring and slicing your data. DONE
 
-Find all events of a specific event_type (e.g., “view”).
+Find all events of a specific event_type (e.g., “view”). DONE
 
-Find all events for a given user_id.
+Find all events for a given user_id. DONE
 
-Get all events that occurred on a specific date.
+Get all events that occurred on a specific date. DONE
 
-Retrieve all events for a particular user_session.
+Retrieve all events for a particular user_session. DONE
 
-Find all products by a specific brand.
+Find all products by a specific brand. DONE
 
-Find the distinct event_type values in the collection.
+Find the distinct event_type values in the collection. DONE
 
-Count how many total events exist in the collection.
+Count how many total events exist in the collection. DONE
 
 🧩 Focus here: learning filters, projections, distinct, and counts.
 

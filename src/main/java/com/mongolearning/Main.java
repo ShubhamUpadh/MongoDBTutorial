@@ -6,10 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import com.mongodb.ConnectionString;
-import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoClients;
-import com.mongodb.client.MongoCollection;
-import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.*;
 import com.mongodb.client.model.Filters;
 import org.bson.Document;
 
@@ -17,7 +14,55 @@ import org.bson.Document;
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        countEventsWithViews();
+        ConnectionString connectionString = new ConnectionString("mongodb://localhost:27017"); // Or your Atlas connection string
+        MongoClient mongoClient = MongoClients.create(connectionString);
+        MongoDatabase db = mongoClient.getDatabase("december_analytics");
+        MongoCollection<Document> collection = db.getCollection("session");
+//        countEventsWithViews();
+//        countEventForUserID(collection);
+//        getAllEventsForADate(collection);
+//        getAllEventsForASession(collection);
+//        getAllEventsForABrand(collection);
+//        getAllUniqueEventTypes(collection);
+        getEventCount(collection);
+    }
+    private static void getEventCount(MongoCollection<Document> collection) {
+        Long query = collection.countDocuments();
+        System.out.println(query);
+    }
+
+    private static void getAllUniqueEventTypes(MongoCollection<Document> collection) {
+        DistinctIterable<String> query = collection.distinct("event_type", String.class);
+        for (String s : query) {
+            System.out.println(s);
+        }
+    }
+
+//    private static void getAllEventsForADate(MongoCollection<Document> collection) {
+//        List<Document> query = collection.find(
+//                Filters.lt("event_time","2019-12-01 00:00:00 UTC")
+//                Filters.gt("event_time","2019-12-01 00:00:00 UTC")
+//                );
+//    }
+    private static void getAllEventsForABrand(MongoCollection<Document> collection) {
+        FindIterable<Document> query = collection.find(
+                Filters.eq("brand", "cnd")
+        );
+        for (Document d : query) {
+            System.out.println(d);
+        }
+    }
+    private static void getAllEventsForASession(MongoCollection<Document> collection) {
+        FindIterable<Document> query = collection.find(
+                Filters.eq("user_session", "51d85cb0-897f-48d2-918b-ad63965c12dc")
+        );
+        for (Document d : query) {
+            System.out.println(d);
+        }
+    }
+
+    private static void countEventForUserID(MongoCollection<Document> collection) {
+        System.out.println("The number of events for userId " + collection.countDocuments(Filters.eq("user_id","576802932")));
     }
 
     private static void countEventsWithViews(){
