@@ -2,13 +2,15 @@ package com.mongolearning;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
+
 import com.mongodb.ConnectionString;
 import com.mongodb.client.*;
-import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.*;
 import org.bson.Document;
+import org.bson.conversions.Bson;
+
+import javax.print.Doc;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -24,8 +26,73 @@ public class Main {
 //        getAllEventsForASession(collection);
 //        getAllEventsForABrand(collection);
 //        getAllUniqueEventTypes(collection);
-        getEventCount(collection);
+//        getEventCount(collection);
+//        getSessionPerUser(collection);
+//        getEachEventCount(collection);
+        getMostFrequentBrand(collection);
     }
+
+    private static void getMostFrequentBrand(MongoCollection<Document> collection) {
+        List<Bson> pipeline = Arrays.asList(
+                Aggregates.match(Filters.eq("event_type","view")),
+                Aggregates.group("$brand", Accumulators.addToSet("session", "$user_session")),
+                Aggregates.project(
+                        Projections.fields(
+                                Projections.computed("brand","$_id"),
+                                Projections.computed("number_of_views", new Document("$size","$session")),
+                                Projections.excludeId()
+                        )
+                ),
+                Aggregates.sort(Sorts.descending("number_of_views")),
+                Aggregates.limit(5)
+        );
+
+        AggregateIterable<Document> queryRes = collection.aggregate(pipeline);
+
+        for (Document q : queryRes) {
+            System.out.println(q);
+        }
+    }
+
+    private static void getEachEventCount(MongoCollection<Document> collection) {
+        List<Bson> pipeline = Arrays.asList(
+                Aggregates.group("$event_type", Accumulators.addToSet("session", "$user_session")),
+                Aggregates.project(
+                        Projections.fields(
+                                Projections.computed("event_type","$_id"),
+                                Projections.computed("number_of_events", new Document("$size","$session")),
+                                Projections.excludeId()
+                        )
+                ),
+                Aggregates.sort(Sorts.descending("number_of_events"))
+        );
+
+        AggregateIterable<Document> queryRes = collection.aggregate(pipeline);
+
+        for (Document q : queryRes) {
+            System.out.println(q);
+        }
+    }
+
+    private  static void getSessionPerUser(MongoCollection<Document> collection) {
+        List<Bson> pipeline = Arrays.asList(
+                Aggregates.group("$user_id", Accumulators.addToSet("count_of_sessions", "$user_session")),
+                Aggregates.project(Projections.fields(
+                        Projections.computed("user_id", "$_id"),
+                        Projections.computed("number_of_session", new Document("$size","$count_of_sessions")),
+                        Projections.excludeId()
+                )),
+                Aggregates.sort(Sorts.descending("number_of_session"))
+        );
+
+        AggregateIterable<Document> queryRes = collection.aggregate(pipeline);
+
+        for (Document doc : queryRes){
+            System.out.println(doc);
+        }
+
+    }
+
     private static void getEventCount(MongoCollection<Document> collection) {
         Long query = collection.countDocuments();
         System.out.println(query);

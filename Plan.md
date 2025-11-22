@@ -24,11 +24,11 @@ Count how many total events exist in the collection. DONE
 
 Goal: learn grouping, counting, and simple statistics.
 
-Count how many sessions each user has.
+Count how many sessions each user has. DONE
 
-Count how many events of each type (view/cart/purchase) occur overall.
+Count how many events of each type (view/cart/purchase) occur overall. DONE
 
-Find the most frequent brands viewed.
+Find the most frequent brands viewed. DONE
 
 Compute the average price of products viewed.
 
